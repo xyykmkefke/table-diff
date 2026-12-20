@@ -23,6 +23,8 @@ serde_json = "1"
 similar = "2"
 arrow = "53"
 parquet = { version = "53", features = ["arrow"] }
+eframe = "0.29"
+egui_extras = "0.29"
 
 [profile.release]
 opt-level = 3

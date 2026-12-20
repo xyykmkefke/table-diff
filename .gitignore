@@ -1,0 +1,21 @@
+# Rust 构建产物
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# 本地临时数据
+*.local.*
+scratch/
+
+# 生成的测试样本（用 scripts/verify-diff.ps1 -Mode gen 重新生成）
+/assets/sample-data/a_*.csv
+/assets/sample-data/b_*.csv
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# IDE / 编辑器
+.vscode/
+.idea/
+*.swp

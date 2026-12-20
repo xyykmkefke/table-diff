@@ -1,0 +1,21 @@
+# ADR 0001 · 技术栈选型（草案）
+
+- 状态：提议（Proposed）
+- 日期：2026-12-20
+
+## 背景
+
+TableDiff 需满足：单台 Windows 可运行、单二进制、可视化大表 diff、支持 Parquet/JSONL/SQLite/CSV、可作 git difftool。
+
+## 决策（拟）
+
+- 语言 / GUI 框架：**Rust + egui**（备选 Tauri：UI 更强但依赖 WebView2、体积更大）。
+- 数据引擎：`duckdb-rs`（bundled）/ `rusqlite`（bundled）/ `polars` / `arrow`。
+- diff 算法：`similar`（LCS/Myers）做行级；按主键做单元格级比较；schema diff 比较列名/类型/顺序/可空。
+- 打包：单 exe（必要时 `--target x86_64-pc-windows-msvc`）。
+
+## 待定 / 风险
+
+- egui 与 Tauri 的最终取舍（M0 后定）。
+- 带 DuckDB bundled 的 exe 体积（~20–40MB）与冷启动实测。
+- git difftool 在 Windows 的传参 / 退出码细节需实测。

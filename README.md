@@ -1,0 +1,50 @@
+# TableDiff
+
+> 单二进制、本地可视化对比 CSV / Parquet / JSONL / SQLite 的表数据与 schema，可接入 `git difftool` 替代纯文本 diff。
+
+## 是什么
+
+两份表格数据到底改了哪几行、哪个单元格、schema 有无变化 —— 纯文本 diff 无法直观呈现。TableDiff 用左右并排 + 差异高亮做到「3 秒看懂」。
+
+## 目标用户
+
+数据工程师 / 后端 / 分析师：需要 diff 数据文件、或把数据文件纳入 git 审阅的开发者。
+
+## 核心价值与护城河
+
+- **真空交集**：现代 Windows 单机 GUI × 多格式（Parquet / JSONL / SQLite / CSV）× git difftool，目前无开源项目占位。
+- 壁垒押在 **Parquet 支持 + 交互式 GUI 的「3 秒看懂」体验**，不重造 diff 算法。
+
+## 生死线（动手前必验 Kill-Switch）
+
+1. `daff` 对 1 万 / 10 万行 CSV 实测是否已「够快够读」——够快则纯 diff 无壁垒。
+2. `git difftool` 在 Windows（Git for Windows / VS Code）下的传参、退出码、`--dir-diff` 能否跑通。
+3. 大文件（500MB Parquet / 200 万行 CSV）在 GUI 虚拟滚动下的渲染帧率与峰值内存。
+4. 确认无新出的 GUI diff 工具已占位。
+
+## 技术栈（拟）
+
+Rust + egui（备选 Tauri）；数据引擎 duckdb-rs / rusqlite / polars / arrow；单二进制打包。决策见 `docs/decisions/0001-tech-stack.md`。
+
+## 目录结构
+
+```
+docs/
+  decisions/          架构决策记录 (ADR)
+  research/           选题尽调报告（存档）
+src/                  源码
+tests/                测试
+assets/sample-data/   示例数据（CSV / Parquet / JSONL / SQLite）
+scripts/              构建 / 验证脚本（kebab-case .ps1）
+```
+
+## 里程碑
+
+- **M0 可行性探针**：daff 性能实测 + git difftool 落地（不写产品代码，只验证 Go/No-Go）
+- **M1**：读取 + CSV/SQLite 行级 diff + CLI
+- **M2**：Parquet/JSONL 支持 + GUI 左右并排高亮
+- **M3**：git difftool 集成 + 单 exe 打包 + 跨平台
+
+## 状态
+
+选题独立尽调完成（均衡 7.4）· 待 M0 探针决定 Go/No-Go。

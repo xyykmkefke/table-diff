@@ -60,6 +60,23 @@ cargo build --release
 
 退出码：0=无差异，1=有差异，2=错误（可直接用于 git difftool / CI）。
 
+## git difftool 集成
+
+```bash
+# 一键把当前仓库的 difftool 指向 table-diff（加 -Gui 则弹 GUI；-Global 写入全局）
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-git-difftool.ps1 -ExePath .\dist\table-diff.exe
+git difftool --no-prompt -- path/to/data.csv
+```
+
+原理：table-diff 接收 `$LOCAL $REMOTE` 两路径参数，退出码 1=有差异（git 不视为错误）。
+
+## 打包（单 exe）
+
+```bash
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\package.ps1
+# 产物：dist\table-diff.exe
+```
+
 ## 状态
 
-选题独立尽调完成 · M0 通过 · M1 完成 · **M2 完成**：全格式（CSV/TSV/JSONL/Parquet/SQLite）+ egui/eframe 双栏高亮 GUI（`cargo test` 5 passed；GUI 窗口观感需本机目视）· 下一步 M3（git difftool 集成 + 单 exe 打包）。
+选题独立尽调完成 · M0 通过 · M1 完成 · M2 完成 · **M3 完成**：全格式 + CLI/GUI + git difftool 集成脚本 + 单 exe 打包脚本（`cargo test` 5 passed）。

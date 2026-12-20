@@ -4,6 +4,9 @@ scripts/egui-render-poc/target/
 **/*.rs.bk
 Cargo.lock.bak
 
+# 打包产物
+/dist/
+
 # 本地临时数据
 *.local.*
 scratch/

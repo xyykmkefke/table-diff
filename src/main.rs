@@ -27,13 +27,16 @@ struct Cli {
     /// Excel worksheet name (default: first sheet)
     #[arg(long)]
     sheet: Option<String>,
+    /// List worksheet names of the old Excel file, then exit
+    #[arg(long)]
+    list_sheets: bool,
     /// Primary key column: enable key-aligned cell-level diff
     #[arg(long)]
     key: Option<String>,
     /// Output format (ignored when --gui)
     #[arg(long, value_enum, default_value = "text")]
     format: Format,
-    /// Launch GUI (left = A/old, right = B/new, row differences highlighted)
+    /// Launch GUI (row-level; combine with --key for cell-level highlight)
     #[arg(long)]
     gui: bool,
 }
@@ -57,13 +60,28 @@ fn main() -> ExitCode {
 
 fn run() -> Result<bool> {
     let cli = Cli::parse();
+
+    if cli.list_sheets {
+        for name in table_diff::loader::list_sheets(&cli.old)? {
+            println!("{name}");
+        }
+        return Ok(false);
+    }
+
     let a = table_diff::loader::load(&cli.old, cli.table.as_deref(), cli.sheet.as_deref())?;
     let b = table_diff::loader::load(&cli.new, cli.table.as_deref(), cli.sheet.as_deref())?;
 
     if cli.gui {
-        let d = table_diff::diff::diff(&a, &b);
-        if let Err(e) = table_diff::gui::run(a, b, d) {
-            anyhow::bail!("gui error: {e}");
+        if let Some(key) = &cli.key {
+            let kd = table_diff::diff::diff_by_key(&a, &b, key)?;
+            if let Err(e) = table_diff::gui::run_key(a, b, kd) {
+                anyhow::bail!("gui error: {e}");
+            }
+        } else {
+            let d = table_diff::diff::diff(&a, &b);
+            if let Err(e) = table_diff::gui::run(a, b, d) {
+                anyhow::bail!("gui error: {e}");
+            }
         }
         return Ok(false);
     }

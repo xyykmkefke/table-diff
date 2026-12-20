@@ -29,6 +29,13 @@ pub fn load(path: &Path, table: Option<&str>, sheet: Option<&str>) -> Result<Tab
     }
 }
 
+/// 列出 Excel 工作簿的所有工作表名。
+pub fn list_sheets(path: &Path) -> Result<Vec<String>> {
+    use calamine::{open_workbook_auto, Reader};
+    let wb = open_workbook_auto(path).with_context(|| format!("open excel {}", path.display()))?;
+    Ok(wb.sheet_names().to_vec())
+}
+
 fn load_csv(path: &Path) -> Result<Table> {
     let mut rdr = csv::ReaderBuilder::new()
         .flexible(true)
@@ -144,13 +151,19 @@ fn load_excel(path: &Path, sheet: Option<&str>) -> Result<Table> {
     use calamine::{open_workbook_auto, Reader};
     let mut wb =
         open_workbook_auto(path).with_context(|| format!("open excel {}", path.display()))?;
+    let names: Vec<String> = wb.sheet_names().to_vec();
     let sheet_name: String = match sheet {
         Some(s) => s.to_string(),
-        None => wb
-            .sheet_names()
-            .first()
-            .cloned()
-            .context("excel has no worksheet")?,
+        None => {
+            if names.len() > 1 {
+                eprintln!(
+                    "提示: 该 Excel 含多个工作表 {:?}，默认使用第一个 '{}'，可用 --sheet <名> 指定",
+                    names,
+                    names.first().cloned().unwrap_or_default()
+                );
+            }
+            names.first().cloned().context("excel has no worksheet")?
+        }
     };
     let range = wb
         .worksheet_range(&sheet_name)

@@ -64,4 +64,8 @@ cargo build --release
 
 ## 状态
 
-选题独立尽调完成 · M0/M1/M2/M3 完成 · **M4 完成**：全格式（+Excel）× 行级/`--key` 单元格级 diff × 列结构差异 × CLI/GUI × git difftool × 单 exe 打包 × CI/Release 工作流（`cargo test` 通过、`cargo fmt`/`clippy` 干净）。
+选题独立尽调完成 · M0–M4 完成 · **v0.1.x 收尾**：全格式（含 Excel，`--list-sheets` 列工作表、多表提示）× 行级/`--key` 单元格级 diff × 列结构差异 × CLI/GUI（GUI 支持 `--key` 黄底高亮变更单元格）× git difftool × 单 exe × CI/Release。
+
+## 许可证
+
+MIT（见 [LICENSE](LICENSE)）。

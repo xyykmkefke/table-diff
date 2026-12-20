@@ -1,0 +1,56 @@
+use anyhow::Result;
+use clap::{Parser, ValueEnum};
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+#[derive(Copy, Clone, ValueEnum)]
+enum Format {
+    Text,
+    Json,
+}
+
+/// Diff two tabular files (CSV / SQLite) and report row-level changes.
+#[derive(Parser)]
+#[command(name = "table-diff", version, about = "Diff two tabular files (CSV / SQLite)")]
+struct Cli {
+    /// Old file (CSV/TSV or SQLite .db/.sqlite/.sqlite3)
+    old: PathBuf,
+    /// New file
+    new: PathBuf,
+    /// Table name (required for SQLite input)
+    #[arg(long)]
+    table: Option<String>,
+    /// Output format
+    #[arg(long, value_enum, default_value = "text")]
+    format: Format,
+}
+
+fn main() -> ExitCode {
+    match run() {
+        // 退出码约定：0=无差异，1=有差异，2=错误（便于接入 git difftool / CI）
+        Ok(has_diff) => {
+            if has_diff {
+                ExitCode::from(1)
+            } else {
+                ExitCode::SUCCESS
+            }
+        }
+        Err(e) => {
+            eprintln!("error: {e:#}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run() -> Result<bool> {
+    let cli = Cli::parse();
+    let a = table_diff::loader::load(&cli.old, cli.table.as_deref())?;
+    let b = table_diff::loader::load(&cli.new, cli.table.as_deref())?;
+    let d = table_diff::diff::diff(&a, &b);
+    let has_diff = !d.added.is_empty() || !d.removed.is_empty() || d.columns_changed;
+    match cli.format {
+        Format::Text => print!("{}", table_diff::output::render_text(&d)),
+        Format::Json => println!("{}", table_diff::output::render_json(&d)),
+    }
+    Ok(has_diff)
+}

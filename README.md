@@ -45,6 +45,17 @@ scripts/              构建 / 验证脚本（kebab-case .ps1）
 - **M2**：Parquet/JSONL 支持 + GUI 左右并排高亮
 - **M3**：git difftool 集成 + 单 exe 打包 + 跨平台
 
+## 用法（M1）
+
+```bash
+cargo build --release
+./target/release/table-diff old.csv new.csv                   # 文本 diff（git 风格 +/-），有差异退出码 1
+./target/release/table-diff old.csv new.csv --format json     # JSON 结构化
+./target/release/table-diff old.db new.db --table items       # SQLite（需 --table）
+```
+
+退出码：0=无差异，1=有差异，2=错误（可直接用于 git difftool / CI）。
+
 ## 状态
 
-选题独立尽调完成 · **M0 通过**（egui 100万行 554fps / difftool OK / daff 100万行 75.4s）· 进入 M1。
+选题独立尽调完成 · M0 通过 · **M1 骨架完成**（CSV/SQLite 行级 diff + CLI，text/json，退出码 0/1/2）· 下一步 M2（Parquet/JSONL + GUI）。

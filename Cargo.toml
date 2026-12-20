@@ -25,6 +25,9 @@ arrow = "53"
 parquet = { version = "53", features = ["arrow"] }
 eframe = "0.29"
 egui_extras = "0.29"
+calamine = "0.26"
+# 锁定 zip：calamine 0.26 与 zip 2.6 的 ZipFile 泛型变更不兼容
+zip = "=2.5.0"
 
 [profile.release]
 opt-level = 3

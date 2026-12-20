@@ -35,7 +35,11 @@ impl DiffApp {
             d.added.len(),
             d.removed.len(),
             d.unchanged,
-            if d.columns_changed { "有变化" } else { "一致" }
+            if d.columns_changed {
+                "有变化"
+            } else {
+                "一致"
+            }
         );
         Self {
             a,
@@ -63,7 +67,9 @@ pub fn draw_table(ui: &mut egui::Ui, table: &Table, changed: &HashSet<usize>, co
     }
     let ncols = table.columns.len();
     let total = ncols + 1;
-    let mut tb = TableBuilder::new(ui).striped(true).auto_shrink([false, false]);
+    let mut tb = TableBuilder::new(ui)
+        .striped(true)
+        .auto_shrink([false, false]);
     for _ in 0..total {
         tb = tb.column(Column::auto().at_least(48.0));
     }

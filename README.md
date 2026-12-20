@@ -45,38 +45,23 @@ scripts/              构建 / 验证脚本（kebab-case .ps1）
 - **M2**：Parquet/JSONL 支持 + GUI 左右并排高亮
 - **M3**：git difftool 集成 + 单 exe 打包 + 跨平台
 
-## 用法（M3）
+## 用法（M4）
 
 ```bash
 cargo build --release
-# 支持 CSV / TSV / JSONL / NDJSON / Parquet / SQLite；GUI 用 --gui
-./target/release/table-diff old.csv   new.csv                 # CSV（文本 diff，git 风格 +/-，有差异退出码 1）
+# 支持 CSV/TSV/JSONL/NDJSON/Parquet/XLSX/XLS/SQLite
+./target/release/table-diff old.csv   new.csv                 # CSV 行级 diff
+./target/release/table-diff old.xlsx  new.xlsx                # Excel（--sheet 指定工作表，默认首个）
 ./target/release/table-diff old.jsonl new.jsonl               # JSONL
 ./target/release/table-diff old.parquet new.parquet           # Parquet
 ./target/release/table-diff old.db new.db --table items       # SQLite（需 --table）
+./target/release/table-diff old.csv new.csv --key id          # 主键对齐：单元格级 diff
 ./target/release/table-diff old.csv new.csv --format json     # JSON 结构化
-./target/release/table-diff old.csv new.csv --gui             # 打开 GUI：左 A / 右 B，差异红/绿高亮
+./target/release/table-diff old.csv new.csv --gui             # GUI：左 A / 右 B，差异高亮
 ```
 
 退出码：0=无差异，1=有差异，2=错误（可直接用于 git difftool / CI）。
 
-## git difftool 集成
-
-```bash
-# 一键把当前仓库的 difftool 指向 table-diff（加 -Gui 则弹 GUI；-Global 写入全局）
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-git-difftool.ps1 -ExePath .\dist\table-diff.exe
-git difftool --no-prompt -- path/to/data.csv
-```
-
-原理：table-diff 接收 `$LOCAL $REMOTE` 两路径参数，退出码 1=有差异（git 不视为错误）。
-
-## 打包（单 exe）
-
-```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\package.ps1
-# 产物：dist\table-diff.exe
-```
-
 ## 状态
 
-选题独立尽调完成 · M0 通过 · M1 完成 · M2 完成 · **M3 完成**：全格式 + CLI/GUI + git difftool 集成脚本 + 单 exe 打包脚本（`cargo test` 5 passed）。
+选题独立尽调完成 · M0/M1/M2/M3 完成 · **M4 完成**：全格式（+Excel）× 行级/`--key` 单元格级 diff × 列结构差异 × CLI/GUI × git difftool × 单 exe 打包 × CI/Release 工作流（`cargo test` 通过、`cargo fmt`/`clippy` 干净）。

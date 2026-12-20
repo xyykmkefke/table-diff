@@ -1,17 +1,17 @@
-//! 读取层：把 CSV / TSV / JSONL / Parquet / SQLite 统一读成内存表 `Table`。
+//! 读取层：把 CSV/TSV/JSONL/Parquet/Excel/SQLite 统一读成内存表 `Table`。
 
 use anyhow::{Context, Result};
 use std::path::Path;
 
-/// 统一的二维表：列名 + 行（所有单元格以字符串表示，M2 仍统一为文本比较）。
+/// 统一的二维表：列名 + 行（所有单元格以字符串表示，统一按文本比较）。
 #[derive(Debug, Clone)]
 pub struct Table {
     pub columns: Vec<String>,
     pub rows: Vec<Vec<String>>,
 }
 
-/// 按扩展名分派读取；SQLite 需要 `table` 指定表名。
-pub fn load(path: &Path, table: Option<&str>) -> Result<Table> {
+/// 按扩展名分派读取。SQLite 需 `table`，Excel 可用 `sheet`（默认第一个工作表）。
+pub fn load(path: &Path, table: Option<&str>, sheet: Option<&str>) -> Result<Table> {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -21,9 +21,10 @@ pub fn load(path: &Path, table: Option<&str>) -> Result<Table> {
         "csv" | "tsv" => load_csv(path),
         "jsonl" | "ndjson" => load_ndjson(path),
         "parquet" | "pq" => load_parquet(path),
+        "xlsx" | "xlsm" | "xlsb" | "xls" | "ods" => load_excel(path, sheet),
         "db" | "sqlite" | "sqlite3" => load_sqlite(path, table),
         other => anyhow::bail!(
-            "unsupported file extension: '{other}' (支持 csv/tsv/jsonl/ndjson/parquet/sqlite)"
+            "unsupported file extension: '{other}' (支持 csv/tsv/jsonl/ndjson/parquet/xlsx/xls/sqlite)"
         ),
     }
 }
@@ -48,8 +49,8 @@ fn load_csv(path: &Path) -> Result<Table> {
 }
 
 fn load_ndjson(path: &Path) -> Result<Table> {
-    let content = std::fs::read_to_string(path)
-        .with_context(|| format!("read jsonl {}", path.display()))?;
+    let content =
+        std::fs::read_to_string(path).with_context(|| format!("read jsonl {}", path.display()))?;
     let mut columns: Vec<String> = Vec::new();
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
     let mut objects: Vec<serde_json::Map<String, serde_json::Value>> = Vec::new();
@@ -92,8 +93,8 @@ fn cell_to_string(v: Option<&serde_json::Value>) -> String {
 
 fn load_parquet(path: &Path) -> Result<Table> {
     use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
-    let file = std::fs::File::open(path)
-        .with_context(|| format!("open parquet {}", path.display()))?;
+    let file =
+        std::fs::File::open(path).with_context(|| format!("open parquet {}", path.display()))?;
     let builder = ParquetRecordBatchReaderBuilder::try_new(file)
         .with_context(|| format!("read parquet {}", path.display()))?;
     let columns: Vec<String> = builder
@@ -121,6 +122,56 @@ fn load_parquet(path: &Path) -> Result<Table> {
     Ok(Table { columns, rows })
 }
 
+fn data_to_string(d: &calamine::Data) -> String {
+    use calamine::Data;
+    match d {
+        Data::Empty => String::new(),
+        Data::String(s) => s.clone(),
+        Data::Int(i) => i.to_string(),
+        Data::Float(f) => {
+            if f.fract() == 0.0 {
+                format!("{}", *f as i64)
+            } else {
+                f.to_string()
+            }
+        }
+        Data::Bool(b) => b.to_string(),
+        other => other.to_string(),
+    }
+}
+
+fn load_excel(path: &Path, sheet: Option<&str>) -> Result<Table> {
+    use calamine::{open_workbook_auto, Reader};
+    let mut wb =
+        open_workbook_auto(path).with_context(|| format!("open excel {}", path.display()))?;
+    let sheet_name: String = match sheet {
+        Some(s) => s.to_string(),
+        None => wb
+            .sheet_names()
+            .first()
+            .cloned()
+            .context("excel has no worksheet")?,
+    };
+    let range = wb
+        .worksheet_range(&sheet_name)
+        .with_context(|| format!("read excel sheet '{sheet_name}'"))?;
+    let mut iter = range.rows();
+    let columns: Vec<String> = match iter.next() {
+        Some(h) => h.iter().map(data_to_string).collect(),
+        None => {
+            return Ok(Table {
+                columns: Vec::new(),
+                rows: Vec::new(),
+            })
+        }
+    };
+    let mut rows = Vec::new();
+    for r in iter {
+        rows.push(r.iter().map(data_to_string).collect());
+    }
+    Ok(Table { columns, rows })
+}
+
 fn load_sqlite(path: &Path, table: Option<&str>) -> Result<Table> {
     let table = table.context("SQLite 输入需要 --table <表名>")?;
     let conn = rusqlite::Connection::open(path)
@@ -129,11 +180,7 @@ fn load_sqlite(path: &Path, table: Option<&str>) -> Result<Table> {
     let mut stmt = conn
         .prepare(&sql)
         .with_context(|| format!("prepare query on table '{table}'"))?;
-    let columns: Vec<String> = stmt
-        .column_names()
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
+    let columns: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
     let mut rows = Vec::new();
     let mut q = stmt.query([])?;
     while let Some(row) = q.next()? {

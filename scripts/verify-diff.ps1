@@ -174,6 +174,7 @@ with open(os.path.join(cap, 'args.txt'), 'w', encoding='utf-8') as f:
 }
 
 function Invoke-Egui {
+    $ErrorActionPreference = 'Continue'
     if (-not $cargoOk) { Add-Result 'egui-bench' 'SKIP' 'cargo 缺失（需 Rust 工具链），装好后重跑 -Mode egui'; return }
     $cargoToml = Join-Path $EguiProj 'Cargo.toml'
     if (-not (Test-Path $cargoToml)) { Add-Result 'egui-bench' 'SKIP' '缺少 egui-render-poc 工程'; return }

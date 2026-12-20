@@ -47,4 +47,4 @@ scripts/              构建 / 验证脚本（kebab-case .ps1）
 
 ## 状态
 
-选题独立尽调完成（均衡 7.4）· 待 M0 探针决定 Go/No-Go。
+选题独立尽调完成 · **M0 通过**（egui 100万行 554fps / difftool OK / daff 100万行 75.4s）· 进入 M1。

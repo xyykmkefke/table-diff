@@ -47,4 +47,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-diff.ps1 -Mod
 
 | 日期 | gen | daff 1M | difftool | egui fps/mem | 结论 |
 |---|---|---|---|---|---|
-| 2026-12-20 | PASS(1万/10万) | 1万 0.9s / 10万 8.5s @5MB（100万行待测，预计 >300s） | PASS（退出码 0、收到 2 路径、中文/空格 OK） | SKIP（本机无 cargo） | 三件套脚本已验证可跑；待装 Rust 跑 egui 压测后定 Go/No-Go |
+| 2026-12-20 | PASS（1万/10万/100万） | 1万 0.9s / 10万 8.5s / **100万 75.4s @5MB** | PASS（退出码 0、收到 2 路径、中文/空格 OK） | **100万行 fps≈554 / peakMem≈14MB** | **M0 通过**：三 KS 全过；daff 100万仅 75.4s 未崩溃 → 差异化须押「GUI 交互秒级」而非「大表绝对优势」 |

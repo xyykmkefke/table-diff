@@ -1,13 +1,13 @@
-# ADR 0001 · 技术栈选型（草案）
+# ADR 0001 · 技术栈选型
 
-- 状态：提议（Proposed）
+- 状态：已采纳并落地（Accepted；初稿 2026-12-20，落地记录见文末）
 - 日期：2026-12-20
 
 ## 背景
 
 TableDiff 需满足：单台 Windows 可运行、单二进制、可视化大表 diff、支持 Parquet/JSONL/SQLite/CSV、可作 git difftool。
 
-## 决策（拟）
+## 决策
 
 - 语言 / GUI 框架：**Rust + egui**（备选 Tauri：UI 更强但依赖 WebView2、体积更大）。
 - 数据引擎：`duckdb-rs`（bundled）/ `rusqlite`（bundled）/ `polars` / `arrow`。

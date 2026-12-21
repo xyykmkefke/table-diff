@@ -22,9 +22,9 @@
 3. 大文件（500MB Parquet / 200 万行 CSV）在 GUI 虚拟滚动下的渲染帧率与峰值内存。
 4. 确认无新出的 GUI diff 工具已占位。
 
-## 技术栈（拟）
+## 技术栈（已落地）
 
-Rust + egui（备选 Tauri）；数据引擎 duckdb-rs / rusqlite / polars / arrow；单二进制打包。决策见 `docs/decisions/0001-tech-stack.md`。
+Rust + eframe（egui，glow 后端）+ egui_extras；读取用 `csv` / `rusqlite`（bundled）/ `arrow` + `parquet` / `calamine`（Excel），行级 diff 用 `similar`；单二进制打包。决策与取舍见 `docs/decisions/0001-tech-stack.md`。
 
 ## 目录结构
 
@@ -40,10 +40,11 @@ scripts/              构建 / 验证脚本（kebab-case .ps1）
 
 ## 里程碑
 
-- **M0 可行性探针**：daff 性能实测 + git difftool 落地（不写产品代码，只验证 Go/No-Go）
+- **M0 可行性探针**：daff 性能实测 + git difftool 落地（不写产品代码，只验证 Go/No-Go）—— 三生死线 PASS，见 `docs/M0-verification.md`
 - **M1**：读取 + CSV/SQLite 行级 diff + CLI
 - **M2**：Parquet/JSONL 支持 + GUI 左右并排高亮
 - **M3**：git difftool 集成 + 单 exe 打包 + 跨平台
+- **M4**：Excel（`--sheet` / `--list-sheets`）+ `--key` 主键对齐单元格级 diff + 列结构差异 + GUI 变更单元格高亮 + CI/Release
 
 ## 用法（M4）
 
@@ -65,6 +66,8 @@ cargo build --release
 ## 状态
 
 选题独立尽调完成 · M0–M4 完成 · **v0.1.x 收尾**：全格式（含 Excel，`--list-sheets` 列工作表、多表提示）× 行级/`--key` 单元格级 diff × 列结构差异 × CLI/GUI（GUI 支持 `--key` 黄底高亮变更单元格）× git difftool × 单 exe × CI/Release。
+
+**已收尾 · 已封存（2026-12-21）**：只做修正与修复，不再新增功能；状态与已知限制见 [STATUS.md](STATUS.md)。
 
 ## 许可证
 

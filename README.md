@@ -1,5 +1,7 @@
 # TableDiff
 
+> **已封存（2026-12-21）**：本仓库不再维护、不接受功能改动；内容保留供查阅与复用。封存原因与复用提示见 [STATUS.md](STATUS.md)；解封须先在工作区 `TODO.md` 封存登记表登记原因。
+
 > 单二进制、本地可视化对比 CSV / Parquet / JSONL / SQLite 的表数据与 schema，可接入 `git difftool` 替代纯文本 diff。
 
 ## 是什么
